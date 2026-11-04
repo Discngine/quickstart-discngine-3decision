@@ -605,7 +605,7 @@ variable "alarm_period_seconds" {
 
 variable "data_migration_enabled" {
   type        = bool
-  default     = true
+  default     = false
   description = "Enable one-time data migration from Oracle Data Pump dump file"
 }
 
