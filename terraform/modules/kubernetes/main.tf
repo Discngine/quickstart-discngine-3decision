@@ -513,11 +513,15 @@ resource "helm_release" "reloader_chart" {
 locals {
   db_endpoint       = element(split(":", var.db_endpoint), 0)
   connection_string = "${var.db_endpoint}/${var.db_name}"
-  values            = <<YAML
+  # Opt-in keys (enableNanome) are rendered only when on: local.values is a trigger of
+  # null_resource.delete_resources, so any change to this text force-deletes every
+  # deployment. Keep stacks that do not use a feature byte-identical.
+  values = <<YAML
 # Set explicitly: the chart only renders the ALB Ingress below when cloud_provider is aws
 # (every other provider routes through the Gateway API / HTTPRoute).
 cloud_provider: aws
-disableNodeSelectors: true
+disableNodeSelectors: true%{if var.enable_nanome}
+enableNanome: true%{endif}
 # No autoscaling on AWS: KEDA is not installed, so the batch/process workers run at a
 # fixed replica count instead of scaling from RabbitMQ queue length. This matches the
 # chart default and is set explicitly here for clarity. Worker replica counts are set

@@ -3,6 +3,27 @@ All notable changes to this project will be documented in this file.
 Dates are ISO8601 / YYYY-MM-DD
 Version equals the version of the equivalent 3decision helm chart release
 Add a `-0` with incrementing numbers in case of a terraform / cloudformation change without equivalent helm changes 
+## [3.8.1-0] - 2026-12-03
+### Cloudformation
+#### Added
+- `EnableNanome` parameter (default `false`), written to `enable_nanome` in vars.tfvars @aphilippejolivel
+
+#### Changed
+- NA
+
+#### Removed
+- NA
+
+### Terraform
+#### Added
+- `enable_nanome` variable (default `false`): sets the chart's `enableNanome` (NANOME_ENABLE in nest, VITE_NANOME_ENABLE in react). The key is only rendered when true, so stacks that keep it off see no values change; turning it on changes the values and so deletes and recreates the 3decision deployments like any values change @aphilippejolivel
+
+#### Changed
+- NA
+
+#### Removed
+- NA
+
 ## [3.8.1] - 2026-10-29
 ### Cloudformation
 #### Added

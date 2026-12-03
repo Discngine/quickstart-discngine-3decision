@@ -479,6 +479,12 @@ variable "username_is_email" {
   description = "Set to true to use the email as the username in 3decision"
 }
 
+variable "enable_nanome" {
+  type        = bool
+  default     = false
+  description = "Toggle the Nanome integration in nest and react (chart enableNanome, from chart 3.8.0 / 3decision 2.5.0)"
+}
+
 variable "run_python_takeovers" {
   type    = bool
   default = true
