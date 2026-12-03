@@ -27,6 +27,7 @@ Metadata:
         Parameters:
           - TdecisionVersion
           - TdecisionNamespace
+          - EnableNanome
       - Label:
           default: Network configuration
         Parameters:
@@ -119,6 +120,8 @@ Metadata:
         default: The version of the 3decision helm chart
       TdecisionNamespace:
         default: The namespace to deploy the 3decision helm chart in
+      EnableNanome:
+        default: Enable the Nanome integration
       KeyPairName:
         default: SSH key name
       VPCID:
@@ -259,6 +262,11 @@ Parameters:
     Type: String
     Description: "Required: The kubernetes namespace into which to deploy the 3decision helm chart"
     Default: "tdecision"
+  EnableNanome:
+    Type: String
+    Description: "Optional: Enable the Nanome integration in 3decision (3decision 2.5.0 and later)."
+    AllowedValues: [ 'true', 'false' ]
+    Default: "false"
   KeyPairName:
     Description: A public/private key pair, which allows you to connect securely to your instance after it launches.
     Type: AWS::EC2::KeyPair::KeyName
@@ -1011,6 +1019,8 @@ Resources:
             Value: !If [ LatestTdecisionVersion, "null", !Sub '"${TdecisionVersion}"' ]
           - Name: TdecisionNamespace
             Value: !Ref TdecisionNamespace
+          - Name: EnableNanome
+            Value: !Ref EnableNanome
           - Name: AdminPassword
             Value: !If [DefaultAdminPassword, "Ch4ng3m3f0rs3cur3p4ss", !Ref AdminInitialPassword]
           - Name: MonitoringEmail
@@ -1130,6 +1140,7 @@ Resources:
                     version = ${TdecisionVersion}
                     namespace = "${TdecisionNamespace}"
                   }
+                  enable_nanome = ${EnableNanome}
                   initial_db_passwords = {
                     "ADMIN"                   = "${AdminPassword}"
                     "CHEMBL_29"               = "Ch4ng3m3f0rs3cur3p4ss"
