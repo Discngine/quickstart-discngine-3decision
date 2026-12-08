@@ -485,6 +485,12 @@ variable "enable_nanome" {
   description = "Toggle the Nanome integration in nest and react (chart enableNanome, from chart 3.8.0 / 3decision 2.5.0)"
 }
 
+variable "enable_mcp" {
+  type        = bool
+  default     = false
+  description = "Deploy the 3decision MCP server (chart Images.mcp.enabled, from chart 3.9.0 / 3decision 2.5.2) and route /mcp of the api host to it"
+}
+
 variable "run_python_takeovers" {
   type    = bool
   default = true

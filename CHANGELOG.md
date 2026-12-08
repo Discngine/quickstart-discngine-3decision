@@ -6,7 +6,7 @@ Add a `-0` with incrementing numbers in case of a terraform / cloudformation cha
 ## [3.9.1] - 2026-12-07
 ### Cloudformation
 #### Added
-- NA
+- `EnableMcp` parameter (default `false`), written to `enable_mcp` in vars.tfvars @aphilippejolivel
 
 #### Changed
 - NA
@@ -16,10 +16,10 @@ Add a `-0` with incrementing numbers in case of a terraform / cloudformation cha
 
 ### Terraform
 #### Added
-- NA
+- `enable_mcp` variable (default `false`): sets the chart's `Images.mcp.enabled` (3decision MCP server, chart >= 3.9.0). The chart only routes MCP through an HTTPRoute, which is disabled on AWS, so a second Ingress `<release>-mcp` (`kubectl_manifest.mcp_ingress`) joins the same ALB group and sends `/mcp` of the api host to the `mcp` service. It is ordered before the chart's Ingress (`group.order` 5 against 10, set through `ingress.annotations`), otherwise the api `/` Prefix rule would take `/mcp`. Nothing is rendered when it is off @aphilippejolivel
 
 #### Changed
-- Updated default 3decision chart version to 3.9.1 (3decision 2.5.3). The MCP server and the test banner of the chart are opt-in and stay off: no value is set for them @aphilippejolivel
+- Updated default 3decision chart version to 3.9.1 (3decision 2.5.3). The test banner of the chart stays off: no value is set for it @aphilippejolivel
 
 #### Removed
 - NA

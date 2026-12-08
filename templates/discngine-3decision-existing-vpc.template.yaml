@@ -28,6 +28,7 @@ Metadata:
           - TdecisionVersion
           - TdecisionNamespace
           - EnableNanome
+          - EnableMcp
       - Label:
           default: Network configuration
         Parameters:
@@ -122,6 +123,8 @@ Metadata:
         default: The namespace to deploy the 3decision helm chart in
       EnableNanome:
         default: Enable the Nanome integration
+      EnableMcp:
+        default: Enable the 3decision MCP server (/mcp on the api host)
       KeyPairName:
         default: SSH key name
       VPCID:
@@ -265,6 +268,11 @@ Parameters:
   EnableNanome:
     Type: String
     Description: "Optional: Enable the Nanome integration in 3decision (3decision 2.5.0 and later)."
+    AllowedValues: [ 'true', 'false' ]
+    Default: "false"
+  EnableMcp:
+    Type: String
+    Description: "Optional: Deploy the 3decision MCP server and route /mcp of the API host to it (3decision 2.5.2 and later, chart 3.9.0 and later)."
     AllowedValues: [ 'true', 'false' ]
     Default: "false"
   KeyPairName:
@@ -1021,6 +1029,8 @@ Resources:
             Value: !Ref TdecisionNamespace
           - Name: EnableNanome
             Value: !Ref EnableNanome
+          - Name: EnableMcp
+            Value: !Ref EnableMcp
           - Name: AdminPassword
             Value: !If [DefaultAdminPassword, "Ch4ng3m3f0rs3cur3p4ss", !Ref AdminInitialPassword]
           - Name: MonitoringEmail
@@ -1141,6 +1151,7 @@ Resources:
                     namespace = "${TdecisionNamespace}"
                   }
                   enable_nanome = ${EnableNanome}
+                  enable_mcp = ${EnableMcp}
                   initial_db_passwords = {
                     "ADMIN"                   = "${AdminPassword}"
                     "CHEMBL_29"               = "Ch4ng3m3f0rs3cur3p4ss"

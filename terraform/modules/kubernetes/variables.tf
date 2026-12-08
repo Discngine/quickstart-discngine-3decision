@@ -52,6 +52,10 @@ variable "public_volume_availability_zone" {}
 variable "use_pia" {}
 variable "username_is_email" {}
 variable "enable_nanome" {}
+variable "enable_mcp" {
+  type    = bool
+  default = false
+}
 
 variable "data_migration_validated" {
   description = "Signal from data migration validation (creates implicit dependency on migration completion)"

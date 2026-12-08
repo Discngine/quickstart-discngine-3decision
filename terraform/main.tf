@@ -297,6 +297,7 @@ module "kubernetes" {
   use_pia                    = var.use_pia
   username_is_email          = var.username_is_email
   enable_nanome              = var.enable_nanome
+  enable_mcp                 = var.enable_mcp
   run_python_takeovers       = var.run_python_takeovers
   enable_alb_monitoring      = var.enable_alb_monitoring && var.monitoring_email != ""
   monitoring_email           = var.monitoring_email

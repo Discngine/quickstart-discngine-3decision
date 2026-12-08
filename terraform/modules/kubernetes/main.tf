@@ -513,7 +513,7 @@ resource "helm_release" "reloader_chart" {
 locals {
   db_endpoint       = element(split(":", var.db_endpoint), 0)
   connection_string = "${var.db_endpoint}/${var.db_name}"
-  # Opt-in keys (enableNanome) are rendered only when on: local.values is a trigger of
+  # Opt-in keys (enableNanome, Images.mcp, ingress.annotations) are rendered only when on: local.values is a trigger of
   # null_resource.delete_resources, so any change to this text force-deletes every
   # deployment. Keep stacks that do not use a feature byte-identical.
   values = <<YAML
@@ -563,7 +563,12 @@ ingress:
     host: ${var.api_subdomain}
   react:
     host: ${var.registration_subdomain}
-  class: alb
+  class: alb%{if var.enable_mcp}
+  annotations:
+    # The mcp Ingress below shares this ALB and must be evaluated first: its /mcp rule has to
+    # come before the api "/" Prefix rule of this Ingress (ALB rules are first match, ordered
+    # by group.order then Ingress name). The chart's default annotations are kept (maps merge).
+    alb.ingress.kubernetes.io/group.order: "10"%{endif}
 httproute:
   enabled: false
   gateway:
@@ -592,7 +597,11 @@ httproute:
     access_logs.s3.prefix: ""
 Images:
   redis:
-    repository: fra.ocir.io/discngine1/prod/redis/redis
+    repository: fra.ocir.io/discngine1/prod/redis/redis%{if var.enable_mcp}
+  # MCP server (chart >= 3.9.0), off by default in the chart. The chart only routes it through
+  # an HTTPRoute, which is disabled on AWS: the /mcp Ingress is created by kubectl_manifest.mcp_ingress.
+  mcp:
+    enabled: true%{endif}
   # No-scaling worker replicas, sized for the fixed 3x t3.2xlarge node group.
   # 3 each => ~33Gi / 4.8 vCPU total across the batch/process workers. Interactive
   # burst is low here, so this leaves enough headroom on ~85Gi/23vCPU allocatable.
@@ -801,6 +810,44 @@ resource "helm_release" "tdecision_chart" {
       echo "finished deleting resources"
     EOT
   }
+}
+
+# The chart routes the MCP server (/mcp on the api host) only through an HTTPRoute, which is
+# disabled on AWS, and its AWS Ingress has no /mcp path. This second Ingress joins the same
+# ALB group (group.name = the chart's ingress.loadBalancerName) and is ordered before the
+# chart's Ingress (group.order 10 above), otherwise the api "/" Prefix rule would win.
+resource "kubectl_manifest" "mcp_ingress" {
+  count = var.enable_mcp ? 1 : 0
+
+  yaml_body = <<YAML
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ${var.tdecision_chart.name}-mcp
+  namespace: ${var.tdecision_chart.namespace}
+  annotations:
+    alb.ingress.kubernetes.io/scheme: ${var.load_balancer_type}
+    alb.ingress.kubernetes.io/load-balancer-name: lb-3dec
+    alb.ingress.kubernetes.io/group.name: lb-3dec
+    alb.ingress.kubernetes.io/group.order: "5"
+    alb.ingress.kubernetes.io/certificate-arn: ${var.certificate_arn}%{if var.inbound_cidrs != ""}
+    alb.ingress.kubernetes.io/inbound-cidrs: ${var.inbound_cidrs}%{endif}
+spec:
+  ingressClassName: alb
+  rules:
+    - host: ${var.api_subdomain}.${var.domain}
+      http:
+        paths:
+          - path: /mcp
+            pathType: Prefix
+            backend:
+              service:
+                name: ${var.tdecision_chart.name}-mcp
+                port:
+                  number: 3010
+YAML
+
+  depends_on = [helm_release.tdecision_chart]
 }
 
 resource "null_resource" "delete_resources" {
