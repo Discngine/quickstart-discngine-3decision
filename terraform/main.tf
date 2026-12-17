@@ -298,6 +298,7 @@ module "kubernetes" {
   username_is_email          = var.username_is_email
   enable_nanome              = var.enable_nanome
   enable_mcp                 = var.enable_mcp
+  enable_test_banner         = var.enable_test_banner
   run_python_takeovers       = var.run_python_takeovers
   enable_alb_monitoring      = var.enable_alb_monitoring && var.monitoring_email != ""
   monitoring_email           = var.monitoring_email

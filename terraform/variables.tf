@@ -491,6 +491,12 @@ variable "enable_mcp" {
   description = "Deploy the 3decision MCP server (chart Images.mcp.enabled, from chart 3.9.0 / 3decision 2.5.2) and route /mcp of the api host to it"
 }
 
+variable "enable_test_banner" {
+  type        = bool
+  default     = false
+  description = "Show the test banner in the react UI (chart testBanner.enabled, sets VITE_TEST_BANNER, from chart 3.9.1 / 3decision 2.5.3)"
+}
+
 variable "run_python_takeovers" {
   type    = bool
   default = true

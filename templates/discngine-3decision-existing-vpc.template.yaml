@@ -29,6 +29,7 @@ Metadata:
           - TdecisionNamespace
           - EnableNanome
           - EnableMcp
+          - EnableTestBanner
       - Label:
           default: Network configuration
         Parameters:
@@ -125,6 +126,8 @@ Metadata:
         default: Enable the Nanome integration
       EnableMcp:
         default: Enable the 3decision MCP server (/mcp on the api host)
+      EnableTestBanner:
+        default: Show the test banner in the react UI
       KeyPairName:
         default: SSH key name
       VPCID:
@@ -273,6 +276,11 @@ Parameters:
   EnableMcp:
     Type: String
     Description: "Optional: Deploy the 3decision MCP server and route /mcp of the API host to it (3decision 2.5.2 and later, chart 3.9.0 and later)."
+    AllowedValues: [ 'true', 'false' ]
+    Default: "false"
+  EnableTestBanner:
+    Type: String
+    Description: "Optional: Show a test banner in the react UI (3decision 2.5.3 and later, chart 3.9.1 and later)."
     AllowedValues: [ 'true', 'false' ]
     Default: "false"
   KeyPairName:
@@ -1031,6 +1039,8 @@ Resources:
             Value: !Ref EnableNanome
           - Name: EnableMcp
             Value: !Ref EnableMcp
+          - Name: EnableTestBanner
+            Value: !Ref EnableTestBanner
           - Name: AdminPassword
             Value: !If [DefaultAdminPassword, "Ch4ng3m3f0rs3cur3p4ss", !Ref AdminInitialPassword]
           - Name: MonitoringEmail
@@ -1152,6 +1162,7 @@ Resources:
                   }
                   enable_nanome = ${EnableNanome}
                   enable_mcp = ${EnableMcp}
+                  enable_test_banner = ${EnableTestBanner}
                   initial_db_passwords = {
                     "ADMIN"                   = "${AdminPassword}"
                     "CHEMBL_29"               = "Ch4ng3m3f0rs3cur3p4ss"

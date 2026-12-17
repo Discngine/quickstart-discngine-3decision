@@ -56,6 +56,10 @@ variable "enable_mcp" {
   type    = bool
   default = false
 }
+variable "enable_test_banner" {
+  type    = bool
+  default = false
+}
 
 variable "data_migration_validated" {
   description = "Signal from data migration validation (creates implicit dependency on migration completion)"
