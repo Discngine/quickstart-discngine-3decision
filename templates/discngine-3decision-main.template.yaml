@@ -29,6 +29,7 @@ Metadata:
           - TdecisionNamespace
           - EnableNanome
           - EnableMcp
+          - EnableTestBanner
       - Label:
           default: "Network configuration"
         Parameters:
@@ -134,6 +135,8 @@ Metadata:
         default: Enable the Nanome integration
       EnableMcp:
         default: Enable the 3decision MCP server (/mcp on the api host)
+      EnableTestBanner:
+        default: Show the test banner in the react UI
       KeyPairName:
         default: SSH key name
       PrivateSubnet1CIDR:
@@ -294,6 +297,11 @@ Parameters:
   EnableMcp:
     Type: String
     Description: "Optional: Deploy the 3decision MCP server and route /mcp of the API host to it (3decision 2.5.2 and later, chart 3.9.0 and later)."
+    AllowedValues: [ 'true', 'false' ]
+    Default: "false"
+  EnableTestBanner:
+    Type: String
+    Description: "Optional: Show a test banner in the react UI (3decision 2.5.3 and later, chart 3.9.1 and later)."
     AllowedValues: [ 'true', 'false' ]
     Default: "false"
   KeyPairName:
@@ -656,6 +664,7 @@ Resources:
         TdecisionNamespace: !Ref TdecisionNamespace
         EnableNanome: !Ref EnableNanome
         EnableMcp: !Ref EnableMcp
+        EnableTestBanner: !Ref EnableTestBanner
         DBInstanceClass: !Ref DBInstanceClass
         DBMultiZone: !Ref DBMultiZone
         HostedZoneId: !Ref HostedZoneId
